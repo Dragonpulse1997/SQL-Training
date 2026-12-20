@@ -111,7 +111,8 @@
     $('q-task').innerHTML = q.task;
     $('q-what').innerHTML = q.what;
     $('q-think').innerHTML = q.think;
-    $('editor').value = P.drafts[q.id] != null ? P.drafts[q.id] : '-- Write your query here\n';
+    $('editor').value = P.drafts[q.id] ? P.drafts[q.id] : '-- Write your query here\n';
+    shownId = q.id;
     $('feedback').className = 'feedback hidden';
     $('expected').className = 'card hidden';
     $('solution').className = 'solution hidden';
@@ -134,9 +135,10 @@
     $('btn-hint').disabled = !left;
   }
 
+  let shownId = null;           // question currently in the editor; null until the first one opens
   function saveDraft() {
     const q = QUESTIONS[idx];
-    if (q && $('editor')) { P.drafts[q.id] = $('editor').value; save(); }
+    if (q && shownId === q.id) { P.drafts[q.id] = $('editor').value; save(); }
   }
 
   function guardWrite(sql) {
