@@ -1,0 +1,14 @@
+{
+  "name": "sql-for-life-sciences",
+  "version": "1.0.0",
+  "description": "Interactive SQL practice dashboard for life sciences, from beginner to advanced",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "sql.js": "^1.17.0"
+  },
+  "license": "MIT"
+}

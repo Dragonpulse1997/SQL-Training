@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SQL for Life Sciences</title>
+  <meta name="description" content="Practise SQL on a clinical trials and pharma sales database, from beginner to advanced, with hints and explanations." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">SQL<span>for Life Sciences</span></div>
+    <nav>
+      <button class="tab active" data-view="practice">Practice</button>
+      <button class="tab" data-view="sandbox">Sandbox</button>
+      <button class="tab" data-view="learn">Learn</button>
+    </nav>
+    <div class="progress-top"><span id="progress-label">0 / 0 solved</span><div class="bar"><div id="progress-bar"></div></div></div>
+  </header>
+
+  <div id="loading" class="loading">Loading the SQL engine and database…</div>
+
+  <!-- PRACTICE -->
+  <section id="view-practice" class="view active">
+    <aside class="qlist" id="qlist"></aside>
+
+    <main class="work">
+      <article class="card question">
+        <div class="qmeta"><span id="q-level" class="pill"></span><span id="q-topic" class="pill soft"></span><span id="q-num" class="muted"></span></div>
+        <h1 id="q-title"></h1>
+        <p id="q-task" class="task"></p>
+        <div class="concepts">
+          <details open><summary>What this does</summary><p id="q-what"></p></details>
+          <details open><summary>How to think about it</summary><p id="q-think"></p></details>
+        </div>
+      </article>
+
+      <div class="card editor-card">
+        <div class="editor-head">
+          <span>Your query</span>
+          <span class="muted small">Ctrl / ⌘ + Enter to run</span>
+        </div>
+        <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="SQL editor"></textarea>
+        <div class="actions">
+          <button id="btn-run" class="btn">▶ Run</button>
+          <button id="btn-check" class="btn primary">✓ Check answer</button>
+          <button id="btn-hint" class="btn ghost">Hint</button>
+          <button id="btn-expected" class="btn ghost">Expected output</button>
+          <button id="btn-solution" class="btn ghost">Show solution</button>
+          <span class="spacer"></span>
+          <button id="btn-prev" class="btn ghost" aria-label="Previous question">←</button>
+          <button id="btn-next" class="btn ghost" aria-label="Next question">Next →</button>
+        </div>
+        <ol id="hints" class="hints"></ol>
+        <div id="solution" class="solution hidden"></div>
+      </div>
+
+      <div id="feedback" class="feedback hidden"></div>
+      <div id="expected" class="card hidden"></div>
+      <div class="card results"><div class="results-head"><span>Result</span><span id="result-meta" class="muted small"></span></div><div id="result"></div></div>
+    </main>
+
+    <aside class="schema" id="schema-practice"></aside>
+  </section>
+
+  <!-- SANDBOX -->
+  <section id="view-sandbox" class="view">
+    <main class="work wide">
+      <div class="card">
+        <h1>Sandbox</h1>
+        <p class="muted">Write any query you like against the database. Nothing here is graded. Try your own questions, e.g. "which site has the most serious adverse events?"</p>
+        <textarea id="sandbox-editor" spellcheck="false" aria-label="Sandbox SQL editor">-- Example: adverse events by severity and arm
+SELECT e.arm, a.severity, COUNT(*) AS events
+FROM adverse_events a
+JOIN enrollments e ON a.enrollment_id = e.enrollment_id
+GROUP BY e.arm, a.severity
+ORDER BY e.arm, events DESC;</textarea>
+        <div class="actions"><button id="sb-run" class="btn primary">▶ Run</button><button id="sb-reset" class="btn ghost">Reset database</button></div>
+      </div>
+      <div class="card results"><div class="results-head"><span>Result</span><span id="sb-meta" class="muted small"></span></div><div id="sb-result"></div></div>
+    </main>
+    <aside class="schema" id="schema-sandbox"></aside>
+  </section>
+
+  <!-- LEARN -->
+  <section id="view-learn" class="view">
+    <main class="work wide">
+      <div class="card">
+        <h1>How to approach any SQL question</h1>
+        <ol class="steps">
+          <li><b>Restate the output.</b> What does one row of the answer represent: a patient, a trial, a month? Which columns?</li>
+          <li><b>Find the tables.</b> Where does each piece of information live? Which keys link them?</li>
+          <li><b>Filter early.</b> Which rows are in scope (WHERE)?</li>
+          <li><b>Group if the question says "per", "by", or "each".</b> Then aggregate.</li>
+          <li><b>Build in layers.</b> Get one step right, check the rows, then wrap it in a CTE and add the next step.</li>
+          <li><b>Sanity-check.</b> Does the row count make sense? Did a join multiply rows? How are NULLs treated?</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>The database</h2>
+        <p class="muted">A fictional company running 12 clinical trials across 10 sites, plus 2 years of monthly sales. All names and numbers are made up. The data is the same for everyone, so answers are stable.</p>
+        <pre class="erd">drugs ──&lt; trials ──&lt; enrollments &gt;── patients
+  │                  │
+  │                  ├──&gt;── sites            (each enrollment is at one site)
+  │                  ├──&lt; adverse_events
+  │                  └──&lt; lab_results
+  └──&lt; sales
+
+A ──&lt; B  means one A has many B: one drug has many trials,
+         one trial has many enrollments, one enrollment has many lab results.
+Join keys: drug_id, trial_id, enrollment_id, patient_id, site_id</pre>
+      </div>
+      <h2 class="section-title">SQL reference</h2>
+      <div class="ref-grid" id="reference"></div>
+    </main>
+  </section>
+
+  <footer>All data is fictional and generated for practice. Runs entirely in your browser using SQLite (sql.js). Progress is saved in this browser only.</footer>
+
+  <script src="vendor/sql-wasm.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/checker.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
